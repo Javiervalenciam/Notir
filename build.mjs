@@ -8,7 +8,7 @@ const {metafile}=await build({entryPoints:['ui/app.js'],outdir:'dist',bundle:tru
   target:'chrome110',loader:{'.woff2':'file'},legalComments:'eof'})
 
 const packages=new Set(Object.keys(metafile.inputs).map(file=>file.match(/^node_modules\/(?:@[^/]+\/)?[^/]+/)?.[0]).filter(Boolean))
-const notices=[]
+const notices=[await readFile('NOTICE.txt','utf8')]
 for(const dir of [...packages].sort()){
   const files=(await readdir(dir)).filter(name=>/^licen[cs]e/i.test(name))
   for(const name of files) notices.push(dir.slice(13)+'\n'+await readFile(dir+'/'+name,'utf8'))

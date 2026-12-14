@@ -100,6 +100,12 @@ npm run release
 
 Cierra Notir antes de ejecutar `npm test`. Las pruebas de Rust verifican las conversiones de texto, los conflictos de guardado y las rutas de imágenes. Playwright abre el ejecutable compilado con un perfil temporal de WebView2 y comprueba la edición, la lectura y los temas. Los archivos de prueba se crean en `target`.
 
+## Autoría y procedencia
+
+**Javier Valencia** creó Notir. El [aviso de autoría](NOTICE.txt) identifica el [primer commit](https://github.com/Javiervalenciam/Notir/commit/26cc8cfb0307e190eeb525c337e9eea55540a753) y la huella SHA-256 del [primer ejecutable](https://github.com/Javiervalenciam/Notir/releases/tag/v1.0.0). Desde la versión 1.0.1 también puedes consultar estos datos en **Ayuda → Créditos de software**.
+
+Si compartes una adaptación, conserva el crédito al creador original e identifica tus cambios por separado. Para citar el proyecto, consulta [CITATION.cff](CITATION.cff).
+
 ---
 
 <table>

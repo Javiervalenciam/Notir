@@ -1,0 +1,15 @@
+Notir · Editor Markdown y TXT para Windows
+© 2026 Javier Valencia
+
+Creador original de Notir: Javier Valencia (@Javiervalenciam)
+Proyecto original: https://github.com/Javiervalenciam/Notir
+
+Primera publicación de Notir para Windows x64 (v1.0.0)
+Commit inicial: 26cc8cfb0307e190eeb525c337e9eea55540a753
+SHA-256 de Notir.exe v1.0.0:
+bc10898a3eba27465ead7e927fbca5d719250c55f895f36c79f8703a820afcc4
+
+Cada versión tiene su propio SHA-256 en el archivo SHA256SUMS.txt de su
+publicación en https://github.com/Javiervalenciam/Notir/releases.
+
+Los componentes de terceros conservan sus propios créditos y licencias.

@@ -1,6 +1,8 @@
 [package]
 name = "notir"
-version = "1.0.0"
+version = "1.0.1"
+authors = ["Javier Valencia"]
+repository = "https://github.com/Javiervalenciam/Notir"
 description = "Editor personal de Markdown y texto"
 edition = "2021"
 

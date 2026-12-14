@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+type: software
+message: "Para citar Notir, utiliza los datos de autoría de este archivo."
+title: "Notir"
+authors:
+  - given-names: Javier
+    family-names: Valencia
+    website: "https://javiervalencia.pro/"
+repository-code: "https://github.com/Javiervalenciam/Notir"
+version: "1.0.1"
+date-released: 2026-12-14

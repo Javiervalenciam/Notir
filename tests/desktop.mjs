@@ -5,6 +5,12 @@ import {mkdtempSync,writeFileSync,readFileSync,existsSync} from 'node:fs'
 import {resolve} from 'node:path'
 import assert from 'node:assert/strict'
 
+const metadata=JSON.parse(execFileSync('powershell.exe',['-NoProfile','-Command',
+  '(Get-Item target/release/notir.exe).VersionInfo | Select-Object CompanyName,LegalCopyright | ConvertTo-Json'
+],{windowsHide:true,encoding:'utf8'}))
+assert.equal(metadata.CompanyName,'Javier Valencia')
+assert.match(metadata.LegalCopyright,/2026 Javier Valencia/)
+
 const folder=mkdtempSync(resolve('target','prueba-'))
 const file=folder+'/Bitácora.md'
 const text='# La luz de la mañana\r\n\r\n## Notas de viaje\r\n\r\nAl amanecer, el **bosque** se llena de luz. Desde el mirador se ve la *laguna* entre las nubes.\r\n\r\n> Una página al día.\r\n\r\n- [x] Preparar el cuaderno\r\n- [ ] Revisar el mapa\r\n\r\n| Tramo | Distancia |\r\n| --- | --- |\r\n| Laguna | 4 km |'
@@ -52,12 +58,16 @@ try{
   await shot('hueso')
   await press('F1')
   await page.locator('#about[open]').waitFor()
+  assert.equal(await page.locator('#about .signature h3').innerText(),'Javier Valencia')
   assert.equal(await page.locator('#about a').count(),3)
   assert.equal(await page.locator('#about .signature img').evaluate(el=>el.naturalWidth),96)
   await shot('ayuda')
   await click('[data-act=credits]')
   await page.locator('#credits[open]').waitFor()
-  assert.match(await page.locator('#credits pre').innerText(),/Newsreader/)
+  const credits=await page.locator('#credits pre').innerText()
+  assert.match(credits,/Creador original de Notir: Javier Valencia/)
+  assert.match(credits,/26cc8cfb0307e190eeb525c337e9eea55540a753/)
+  assert.match(credits,/Newsreader/)
   await press('Escape')
   await press('Escape')
   await click('[data-act=theme]')
