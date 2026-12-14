@@ -19,7 +19,7 @@ Notir abre, edita e imprime documentos `.md`, `.markdown` y `.txt`. Cada nota nu
 | Escribir · Tema oscuro | Leer · Tema hueso |
 | :---: | :---: |
 | [![Editor de Markdown con títulos, negrita, listas de tareas y tablas](docs/editor.png)](docs/editor.png) | [![Vista de lectura de Notir con fondo hueso, tabla y lista de tareas](docs/hueso.png)](docs/hueso.png) |
-| Edita el texto original con los marcadores visibles. | Pulsa **Ctrl + E** para comprobar el resultado. |
+| Edita con formato o usa **Ver → Mostrar sintaxis** para ver el Markdown original. | Pulsa **Ctrl + E** para comprobar el resultado. |
 
 - **Escritura sin distracciones.** Con F11 se ocultan las barras. Esc vuelve al editor.
 - **Formato Markdown.** Inserta títulos, listas, tareas, citas, enlaces, código y tablas. La vista de lectura también muestra imágenes locales.
@@ -62,6 +62,7 @@ Newsreader, Google Sans y Google Sans Flex se incluyen en la aplicación. Michel
 | Negrita · Cursiva · Enlace | Ctrl + B · Ctrl + I · Ctrl + K |
 | Títulos de nivel 1 a 6 | Ctrl + 1 a Ctrl + 6 |
 | Vista de lectura · Modo de escritura | Ctrl + E · F11 |
+| Mostrar u ocultar la sintaxis Markdown | Ctrl + Mayús + M |
 | Acercar · Alejar · Zoom original | Ctrl + + · Ctrl + − · Ctrl + 0 |
 | Insertar hora y fecha · Imprimir | F5 · Ctrl + P |
 | Ayuda | F1 |

@@ -37,8 +37,13 @@ export const pairs={
   mono:['Google Sans Flex','Google Sans','OpenMono Nerd']
 }
 export const defaults={theme:'dark',pair:'book',titleFont:pairs.book[0],subtitleFont:pairs.book[1],
-  bodyFont:pairs.book[2],size:19,spacing:'1.7',width:'780px',wrap:true,numbers:false,status:true,reduce:false,zoom:100}
+  bodyFont:pairs.book[2],size:19,spacing:'1.3',tracking:'0',width:'100%',wrap:true,numbers:false,status:true,reduce:false,zoom:100}
 export const prefs={...defaults,...JSON.parse(localStorage.getItem('prefs')||'{}')}
+if(!prefs.layoutVersion){
+  if(prefs.width==='780px') prefs.width=defaults.width
+  if(prefs.spacing==='1.7') prefs.spacing=defaults.spacing
+  prefs.layoutVersion=1
+}
 export function appearance(){
   const root=document.documentElement
   root.dataset.theme=prefs.theme
@@ -46,12 +51,15 @@ export function appearance(){
   for(const key of ['titleFont','subtitleFont','bodyFont']) root.style.setProperty('--'+key,'"'+prefs[key]+'"')
   root.style.setProperty('--size',prefs.size*prefs.zoom/100+'px')
   root.style.setProperty('--spacing',prefs.spacing)
+  root.style.setProperty('--tracking',prefs.tracking*prefs.zoom/100+'px')
   root.style.setProperty('--width',prefs.width)
   for(const el of document.querySelectorAll('#prefs input,#prefs select')){
     if(el.type==='checkbox') el.checked=prefs[el.id]
     else el.value=prefs[el.id]
   }
   $('#sizeLabel').value=prefs.size+' px'
+  $('#spacingLabel').value=Number(prefs.spacing).toFixed(2).replace('.',',')+'×'
+  $('#trackingLabel').value=Number(prefs.tracking).toFixed(1).replace('.',',')+' px'
   $('footer').hidden=!prefs.status
   $('#zoom').textContent=prefs.zoom+' %'
   $('[data-act=theme]').replaceChildren(icon(prefs.theme==='dark'?'Sun':'Moon'))
@@ -81,7 +89,7 @@ export function showMenu(trigger,tab,recent,name=trigger.dataset.menu){
     edit:[['undo','Deshacer','Ctrl+Z','Undo2'],['redo','Rehacer','Ctrl+Y','Redo2'],null,['cut','Cortar','Ctrl+X','Scissors'],
       ['copy','Copiar','Ctrl+C','Copy'],['paste','Pegar','Ctrl+V','Clipboard'],['delete','Eliminar','Supr'],['select','Seleccionar todo','Ctrl+A'],null,
       ['search','Buscar…','Ctrl+F','Search'],['replace','Reemplazar…','Ctrl+H'],['goto','Ir a la línea…','Ctrl+G'],['time','Hora y fecha','F5','Clock']],
-    view:[toggle('toggle','Vista de lectura',tab.read,'Ctrl+E'),toggle('focus','Modo de escritura',document.body.classList.contains('focus'),'F11'),null,
+    view:[toggle('toggle','Vista de lectura',tab.read,'Ctrl+E'),...(tab.md?[toggle('source','Mostrar sintaxis',tab.source,'Ctrl+Mayús+M')]:[]),toggle('focus','Modo de escritura',document.body.classList.contains('focus'),'F11'),null,
       ['in','Acercar','Ctrl++'],['out','Alejar','Ctrl+−'],['normal','Zoom original','Ctrl+0'],null,
       toggle('wrap','Ajustar líneas',prefs.wrap),toggle('numbers','Numerar líneas',prefs.numbers),toggle('status','Barra de estado',prefs.status),
       null,['settings','Preferencias…','Ctrl+,','Settings2'],['about','Acerca de Notir','F1']],

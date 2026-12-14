@@ -1,7 +1,7 @@
 {
   "productName":"Notir",
   "identifier":"local.notir.editor",
-  "version":"1.0.1",
+  "version":"1.0.3",
   "build":{"frontendDist":"dist"},
   "app":{
     "windows":[{"title":"Notir","width":1120,"height":775,"minWidth":620,"minHeight":400,"center":true,"decorations":false,"backgroundColor":"#191a20","zoomHotkeysEnabled":false}],

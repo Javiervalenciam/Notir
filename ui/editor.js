@@ -1,8 +1,8 @@
 import {EditorState, Compartment} from '@codemirror/state'
-import {EditorView, keymap, lineNumbers, drawSelection} from '@codemirror/view'
+import {EditorView, keymap, lineNumbers, drawSelection, Decoration, ViewPlugin, WidgetType} from '@codemirror/view'
 import {defaultKeymap, history, historyKeymap, indentWithTab} from '@codemirror/commands'
 import {markdown, markdownLanguage} from '@codemirror/lang-markdown'
-import {syntaxHighlighting, HighlightStyle} from '@codemirror/language'
+import {syntaxHighlighting, HighlightStyle, syntaxTree} from '@codemirror/language'
 import {tags} from '@lezer/highlight'
 import {search, searchKeymap} from '@codemirror/search'
 import MarkdownIt from 'markdown-it'
@@ -23,9 +23,65 @@ const phrases = EditorState.phrases.of({
   'replace':'Reemplazar', 'replace all':'Reemplazar todo', 'close':'Cerrar', 'Go to line':'Ir a la línea', 'go':'Ir'
 })
 
-export function configure(view, isMd, prefs) {
+class EntityText extends WidgetType {
+  constructor(text){super();this.text=text}
+  eq(other){return other.text===this.text}
+  toDOM(){
+    const span=document.createElement('span')
+    span.textContent=this.text
+    return span
+  }
+}
+
+// Keep source positions and undo history intact. Only decorate the visible text.
+function formattedRanges(view){
+  const {state}=view, {doc}=state
+  const ranges=[]
+  const hide=(from,to)=>ranges.push(Decoration.replace({}).range(from,to))
+  const tree=syntaxTree(state)
+  for(const {from,to} of view.visibleRanges){
+    for(let n=doc.lineAt(from).number,last=doc.lineAt(to).number;n<=last;n++){
+      const line=doc.line(n)
+      if(!line.length && tree.resolve(line.from).name==='Document')
+        ranges.push(Decoration.line({class:'md-gap'}).range(line.from))
+    }
+    tree.iterate({from,to,enter(node){
+      const {name,from:a,to:b}=node
+      if(name==='HeaderMark'){
+        hide(a,b+Number(/[ \t]/.test(state.sliceDoc(b,b+1))))
+      }else if(['EmphasisMark','StrikethroughMark'].includes(name)) hide(a,b)
+      else if(name==='Escape'||name==='HardBreak') hide(a,a+1)
+      else if(name==='Entity'){
+        const raw=state.sliceDoc(a,b), text=parser.utils.unescapeAll(raw)
+        if(text!==raw) ranges.push(Decoration.replace({widget:new EntityText(text)}).range(a,b))
+      }else if(name==='ATXHeading5'||name==='ATXHeading6'){
+        const line=doc.lineAt(a)
+        if(!line.text.includes('\t')) return
+        ranges.push(Decoration.line({class:name==='ATXHeading5'?'tab-title':'tab-row'}).range(line.from))
+        for(const match of line.text.matchAll(/\t{2,}/g)){
+          const start=line.from+match.index
+          hide(start+1,start+match[0].length)
+        }
+      }
+    }})
+  }
+  return Decoration.set(ranges,true)
+}
+const formatted=ViewPlugin.fromClass(class {
+  constructor(view){this.decorations=formattedRanges(view)}
+  update(u){
+    if(u.docChanged||u.viewportChanged||syntaxTree(u.startState)!==syntaxTree(u.state))
+      this.decorations=formattedRanges(u.view)
+  }
+},{
+  decorations:p=>p.decorations,
+  provide:plugin=>EditorView.atomicRanges.of(view=>view.plugin(plugin)?.decorations||Decoration.none)
+})
+
+export function configure(view, isMd, prefs, source=false) {
   const extensions = [EditorView.darkTheme.of(prefs.theme==='dark')]
   if(isMd) extensions.push(md,syntaxHighlighting(style))
+  if(isMd&&!source) extensions.push(formatted)
   if(prefs.numbers) extensions.push(lineNumbers())
   if(prefs.wrap) extensions.push(EditorView.lineWrapping)
   view.dispatch({effects:appearance.reconfigure(extensions)})
@@ -115,6 +171,12 @@ export function render(target,state,isMd,path) {
   target.classList.toggle('plain',!isMd)
   if (!isMd) { target.textContent=state.doc.toString(); return }
   target.innerHTML=parser.render(state.doc.toString())
+  for(const heading of target.querySelectorAll('h5,h6')){
+    if(!heading.textContent.includes('\t')) continue
+    heading.className=heading.tagName==='H5'?'tab-title':'tab-row'
+    const walker=document.createTreeWalker(heading,NodeFilter.SHOW_TEXT)
+    while(walker.nextNode()) walker.currentNode.data=walker.currentNode.data.replace(/\t+/g,'\t')
+  }
   for(const item of target.querySelectorAll('li')){
     const node=item.firstChild
     const task=node?.nodeType===3 && /^\[([ xX])\] /.exec(node.data)

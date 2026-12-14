@@ -88,7 +88,7 @@ function changed(update){
 }
 
 function refresh(){
-  configure(view,tab.md,prefs)
+  configure(view,tab.md,prefs,tab.source)
   $('#format').hidden=tab.read||!tab.md
   $('#type').textContent=tab.md?'Markdown':'Texto sin formato'
   $('#encoding').textContent=encodings[tab.encoding]
@@ -194,12 +194,17 @@ function writing(){
 }
 function updatePrefs(){
   appearance()
-  configure(view,tab.md,prefs)
+  configure(view,tab.md,prefs,tab.source)
   startScreen()
 }
 $('#prefs').oninput=({target})=>{
   const key=target.id
   prefs[key]=target.type==='checkbox'?target.checked:target.value
+  if(target.type==='range'){
+    appearance()
+    view.requestMeasure()
+    return
+  }
   if(key==='pair' && pairs[prefs.pair]){
     [prefs.titleFont,prefs.subtitleFont,prefs.bodyFont]=pairs[prefs.pair]
   }
@@ -259,6 +264,14 @@ async function execute(command){
     case 'write':return reading(false)
     case 'preview':return reading(true)
     case 'toggle':return reading(!tab.read)
+    case 'source':
+      if(tab.md){
+        tab.source=!tab.source
+        tab.read=false
+        refresh()
+        focus()
+      }
+      return
     case 'focus':return writing()
     case 'settings':return $('#prefs').showModal()
     case 'about':return $('#about').showModal()
@@ -342,6 +355,7 @@ document.addEventListener('keydown',e=>{
     command=keys[key]
     if(/^[1-6]$/.test(key)) command='h'+key
     if(e.shiftKey&&key==='x') command='strike'
+    if(e.shiftKey&&key==='m') command='source'
   }else if(e.ctrlKey&&e.altKey&&key==='s') command='all'
   else if(key==='f1') command='about'
   else if(key==='f5') command='time'
