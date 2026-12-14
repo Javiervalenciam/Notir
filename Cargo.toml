@@ -1,0 +1,25 @@
+[package]
+name = "notir"
+version = "1.0.0"
+description = "Editor personal de Markdown y texto"
+edition = "2021"
+
+[build-dependencies]
+tauri-build = "2"
+
+[dependencies]
+tauri = { version = "2", features = ["custom-protocol"] }
+tauri-plugin-single-instance = "2"
+rfd = { version = "0.17", default-features = false, features = ["common-controls-v6"] }
+serde = { version = "1", features = ["derive"] }
+encoding_rs = "0.8"
+sha2 = "0.10"
+tempfile = "3"
+clipboard-win = "5"
+webview2-com = "0.39"
+windows-core = "0.62"
+
+[profile.release]
+strip = true
+panic = "abort"
+opt-level = 2

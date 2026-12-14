@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Notir</title>
+  <link rel="stylesheet" href="app.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header data-tauri-drag-region>
+    <svg class="logo" viewBox="0 0 24 24" aria-label="Notir">
+      <path fill="#9790e8" d="M1 23 5 1h5L6 19Z"/>
+      <path fill="currentColor" d="M5 1h6l8 22h-6Z"/>
+      <path fill="#b0a5ff" d="m13 23 4-18 6-4-4 22Z"/>
+    </svg>
+    <div id="tabs" role="tablist"></div>
+    <button data-act="new" data-icon="Plus" title="Nueva pestaña  ·  Ctrl+N"></button>
+    <div class="space" data-tauri-drag-region></div>
+    <button data-act="theme" title="Cambiar tema"></button>
+    <button data-act="settings" data-icon="Settings2" title="Preferencias  ·  Ctrl+,"></button>
+    <i></i>
+    <button class="win" data-act="min" data-icon="Minus" title="Minimizar"></button>
+    <button class="win" data-act="max" data-icon="Square" title="Maximizar"></button>
+    <button class="win" data-act="exit" data-icon="X" title="Cerrar ventana"></button>
+  </header>
+  <nav>
+    <div class="menus"><button data-menu="file">Archivo</button><button data-menu="edit">Editar</button><button data-menu="view">Ver</button><button data-act="about" title="Acerca de Notir  ·  F1">Ayuda</button></div>
+    <div id="format">
+      <button data-menu="heading" title="Estilo de párrafo"><span id="styleName">Párrafo</span><span data-icon="ChevronDown"></span></button>
+      <i></i>
+      <button data-act="bold" data-icon="Bold" title="Negrita  ·  Ctrl+B"></button>
+      <button data-act="italic" data-icon="Italic" title="Cursiva  ·  Ctrl+I"></button>
+      <button data-act="strike" data-icon="Strikethrough" title="Tachado  ·  Ctrl+Mayús+X"></button>
+      <button data-act="code" data-icon="Code" title="Código"></button>
+      <i></i>
+      <button data-menu="list" title="Listas"><span data-icon="List"></span><span data-icon="ChevronDown"></span></button>
+      <button data-act="quote" data-icon="Quote" title="Cita"></button>
+      <button data-act="link" data-icon="Link2" title="Enlace  ·  Ctrl+K"></button>
+      <button data-act="table" data-icon="Table2" title="Tabla"></button>
+      <button data-menu="more" data-icon="Ellipsis" title="Más formatos"></button>
+    </div>
+    <div id="modes">
+      <div id="switch"><button data-act="write" data-icon="PenLine" title="Editar"></button><button data-act="preview" data-icon="BookOpen" title="Vista de lectura  ·  Ctrl+E"></button></div>
+      <i></i>
+      <button data-act="focus" data-icon="Scan" title="Modo de escritura  ·  F11"></button>
+    </div>
+  </nav>
+  <main>
+    <div id="editor"></div>
+    <article id="reader" tabindex="0" hidden></article>
+    <section id="start" hidden>
+      <div id="landscape"></div>
+      <h1>Notir</h1>
+      <p>Empieza a escribir o arrastra un archivo aquí</p>
+      <div class="actions">
+        <button data-act="open"><span data-icon="FolderOpen"></span>Abrir archivo <kbd>Ctrl O</kbd></button>
+        <button data-menu="recent"><span data-icon="History"></span>Recientes<span data-icon="ChevronDown"></span></button>
+      </div>
+    </section>
+    <button id="leave" data-act="focus" data-icon="Minimize" title="Salir del modo de escritura  ·  Esc" hidden></button>
+  </main>
+  <footer>
+    <button data-act="goto" id="cursor" title="Ir a la línea  ·  Ctrl+G"></button>
+    <i></i><span id="words"></span><span id="chars"></span>
+    <div class="space"></div>
+    <button data-menu="type" id="type"></button><i></i>
+    <button data-menu="zoom" id="zoom"></button><i></i>
+    <button data-menu="eol" id="eol"></button><i></i>
+    <button data-menu="encoding" id="encoding"></button>
+  </footer>
+  <div id="menu" role="menu" hidden></div>
+  <div id="toast" role="status" hidden></div>
+  <dialog id="prompt"><h2></h2><p></p><div class="actions"></div></dialog>
+  <dialog id="about" aria-label="Acerca de Notir">
+    <div class="row"><h2>Acerca de Notir</h2><button data-act="dismiss" data-icon="X" title="Cerrar"></button></div>
+    <div class="signature">
+      <img alt="Javier Valencia" src="javier.png" width="84" height="84">
+      <h3>Javier Valencia</h3>
+      <span>Creador de Notir</span>
+    </div>
+    <div class="actions">
+      <a href="https://javiervalencia.pro/"><img src="web.svg" alt="">Web</a>
+      <a href="https://github.com/Javiervalenciam"><img src="github.svg" alt="">GitHub</a>
+      <a href="https://www.linkedin.com/in/javier-andres-valencia-moreno"><img src="linkedin.svg" alt="">LinkedIn</a>
+    </div>
+    <div class="row"><span>Vista de lectura</span><kbd>Ctrl + E</kbd></div>
+    <div class="row"><span>Modo de escritura</span><kbd>F11</kbd></div>
+    <div class="row"><span>Preferencias</span><kbd>Ctrl + ,</kbd></div>
+    <div class="row"><small>Notir 1.0.0 · Windows</small><button data-act="credits">Créditos de software</button></div>
+  </dialog>
+  <dialog id="credits"><div class="row"><h2>Créditos de software</h2><button data-act="dismiss" data-icon="X" title="Cerrar"></button></div><pre></pre></dialog>
+  <dialog id="prefs">
+    <div class="row"><h2>Preferencias</h2><button data-act="dismiss" data-icon="X" title="Cerrar"></button></div>
+    <h3>Apariencia</h3>
+    <div class="row" id="themes"></div>
+    <label>Combinación tipográfica<select id="pair"><option value="book">Editorial</option><option value="modern">Moderna</option><option value="mono">Monoespaciada</option><option value="custom">Personalizada</option></select></label>
+    <label>Títulos<select id="titleFont"></select></label>
+    <label>Subtítulos<select id="subtitleFont"></select></label>
+    <label>Texto<select id="bodyFont"></select></label>
+    <label>Tamaño del texto <span><input id="size" type="range" min="13" max="32"><output id="sizeLabel"></output></span></label>
+    <label>Interlineado<select id="spacing"><option>1.3</option><option>1.5</option><option>1.7</option><option>2</option></select></label>
+    <label>Ancho de escritura<select id="width"><option value="610px">Estrecho</option><option value="780px">Medio</option><option value="100%">Completo</option></select></label>
+    <h3>Editor</h3>
+    <label>Ajustar líneas<input type="checkbox" id="wrap"></label>
+    <label>Numerar líneas<input type="checkbox" id="numbers"></label>
+    <label>Mostrar barra de estado<input type="checkbox" id="status"></label>
+    <label>Reducir movimiento<input type="checkbox" id="reduce"></label>
+    <button data-act="reset">Restablecer preferencias</button>
+  </dialog>
+</body>
+</html>
